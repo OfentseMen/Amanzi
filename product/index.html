@@ -1,1 +1,306 @@
-test
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>AmanziX — Live Pilot Network</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<style>
+  .viz-root {
+    color-scheme: light;
+    --surface-1:      #ffffff;
+    --page:           #eef4fb;
+    --text-primary:   #0b2b4d;
+    --text-secondary: #3b5a76;
+    --muted:          #6f8ba3;
+    --line:           #d7e6f5;
+    --border:         rgba(11,60,110,0.14);
+    --accent:         #2a78d6;
+    --good:           #0ca30c;
+    --warning:        #fab219;
+    --serious:        #ec835a;
+    --critical:       #d03b3b;
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    background: var(--page);
+    color: var(--text-primary);
+  }
+  #app { display: grid; grid-template-columns: 1fr 360px; height: 100vh; }
+  #map { height: 100vh; }
+
+  #sidebar {
+    background: var(--surface-1);
+    border-left: 1px solid var(--border);
+    overflow-y: auto;
+    padding: 20px;
+  }
+  #sidebar h1 { font-size: 15px; margin: 0 0 2px; }
+  #sidebar .subtitle { font-size: 12px; color: var(--muted); margin: 0 0 20px; }
+
+  .stat-tile {
+    background: var(--page);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 16px;
+    margin-bottom: 20px;
+  }
+  .stat-tile .label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .03em; }
+  .stat-tile .value { font-size: 30px; font-weight: 600; line-height: 1.2; margin-top: 2px; }
+  .stat-tile .sub { font-size: 12px; color: var(--text-secondary); margin-top: 2px; }
+
+  h2.section {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: .04em;
+    color: var(--muted);
+    margin: 0 0 8px;
+    border-bottom: 1px solid var(--line);
+    padding-bottom: 6px;
+  }
+
+  .status-dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; margin-right: 8px; flex-shrink: 0; }
+  .status-good     { background: var(--good); }
+  .status-warning  { background: var(--warning); }
+  .status-serious  { background: var(--serious); }
+  .status-critical { background: var(--critical); }
+
+  .status-label { font-size: 10px; font-weight: 700; letter-spacing: .03em; }
+  .status-label.status-good     { color: var(--good); }
+  .status-label.status-warning  { color: color-mix(in srgb, var(--warning) 70%, var(--text-primary)); }
+  .status-label.status-serious  { color: var(--serious); }
+  .status-label.status-critical { color: var(--critical); }
+
+  .node-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 7px 0;
+    border-bottom: 1px solid var(--line);
+    font-size: 13px;
+  }
+  .node-row .left { display: flex; align-items: center; }
+  .node-row .value { font-variant-numeric: tabular-nums; color: var(--text-secondary); }
+
+  #alerts-section { margin-top: 22px; }
+  .alert-row {
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 12px;
+    margin-bottom: 8px;
+    font-size: 12px;
+  }
+  .alert-row .head { display: flex; align-items: center; margin-bottom: 3px; }
+  .alert-row .desc { color: var(--text-secondary); }
+  .alert-row .time { color: var(--muted); font-size: 11px; margin-top: 3px; }
+  #alerts-empty { color: var(--muted); font-size: 12px; }
+
+  #conn-status { font-size: 11px; color: var(--muted); margin-top: 20px; }
+  #conn-dot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; margin-right: 6px; background: var(--muted); }
+  #conn-dot.live { background: var(--good); }
+</style>
+</head>
+<body>
+<div id="app" class="viz-root">
+  <div id="map"></div>
+  <div id="sidebar">
+    <h1>AmanziX — Bellville Pilot</h1>
+    <p class="subtitle">Live view of the local synthetic pipeline (not the public demo)</p>
+
+    <div class="stat-tile">
+      <div class="label">Reservoir Outflow</div>
+      <div class="value" id="stat-flow">—</div>
+      <div class="sub" id="stat-flow-sub">waiting for first reading…</div>
+    </div>
+
+    <h2 class="section">Pressure Devices</h2>
+    <div id="node-list"></div>
+
+    <div id="alerts-section">
+      <h2 class="section">Alerts</h2>
+      <div id="alert-list"><div id="alerts-empty">No alerts yet.</div></div>
+    </div>
+
+    <div id="conn-status"><span id="conn-dot"></span><span id="conn-text">connecting…</span></div>
+  </div>
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+const API = "http://localhost:8000";
+const NETWORK_ID = "bellville-pilot";
+
+const markers = {};      // device_id -> { marker, baseline, value }
+let reservoirFlowBaseline = null;
+let map;
+
+function statusFor(dropFraction) {
+  if (dropFraction > 0.35) return "critical";
+  if (dropFraction > 0.20) return "serious";
+  if (dropFraction > 0.10) return "warning";
+  return "good";
+}
+const STATUS_COLOR = {
+  good: "#0ca30c", warning: "#fab219", serious: "#ec835a", critical: "#d03b3b",
+};
+
+function renderNodeList() {
+  const list = document.getElementById("node-list");
+  list.innerHTML = "";
+  Object.keys(markers).sort().forEach(id => {
+    const m = markers[id];
+    const status = m.baseline ? statusFor((m.baseline - m.value) / m.baseline) : "good";
+    const row = document.createElement("div");
+    row.className = "node-row";
+    row.innerHTML = `
+      <span class="left"><span class="status-dot status-${status}"></span>${id}</span>
+      <span>
+        <span class="status-label status-${status}">${status.toUpperCase()}</span>
+        <span class="value"> ${m.value !== null ? m.value.toFixed(1) + " m" : "—"}</span>
+      </span>`;
+    list.appendChild(row);
+  });
+}
+
+function updateDevice(deviceId, value) {
+  const m = markers[deviceId];
+  if (!m) return; // reservoir flow handled separately
+  // Baseline = highest pressure ever observed for this node. A leak can only ever push
+  // pressure down from the true resting level, so the running max self-calibrates
+  // correctly even if a leak was already active before this page connected.
+  m.baseline = m.baseline === null ? value : Math.max(m.baseline, value);
+  m.value = value;
+  const status = statusFor((m.baseline - value) / m.baseline);
+  const color = STATUS_COLOR[status];
+  m.marker.setStyle({ color, fillColor: color });
+  m.marker.setTooltipContent(`${deviceId}: ${value.toFixed(1)} m (${status})`);
+  renderNodeList();
+}
+
+function updateReservoirFlow(value) {
+  // Baseline = lowest flow ever observed — a leak only ever pushes flow up.
+  reservoirFlowBaseline = reservoirFlowBaseline === null ? value : Math.min(reservoirFlowBaseline, value);
+  document.getElementById("stat-flow").textContent = value.toFixed(1) + " L/s";
+  const pctChange = ((value - reservoirFlowBaseline) / reservoirFlowBaseline) * 100;
+  const sub = document.getElementById("stat-flow-sub");
+  if (Math.abs(pctChange) < 5) {
+    sub.textContent = "baseline — normal";
+  } else {
+    sub.textContent = `${pctChange > 0 ? "+" : ""}${pctChange.toFixed(0)}% vs. baseline`;
+    sub.style.color = pctChange > 30 ? "var(--critical)" : "var(--warning)";
+  }
+}
+
+async function loadTopology() {
+  const res = await fetch(`${API}/networks/${NETWORK_ID}/topology`);
+  const topo = await res.json();
+
+  const reservoir = topo.nodes.find(n => n.install_type === "reservoir");
+  map = L.map("map").setView([reservoir.lat, reservoir.lon], 15);
+  L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+    attribution: "&copy; OpenStreetMap contributors",
+  }).addTo(map);
+
+  const coordsById = Object.fromEntries(topo.nodes.map(n => [n.id, [n.lat, n.lon]]));
+
+  topo.pipes.forEach(p => {
+    L.polyline([coordsById[p.from_node], coordsById[p.to_node]], {
+      color: "#2a78d6", weight: 3, opacity: 0.5,
+    }).addTo(map);
+  });
+
+  L.circleMarker([reservoir.lat, reservoir.lon], {
+    radius: 10, color: "#2a78d6", fillColor: "#2a78d6", fillOpacity: 1, weight: 2,
+  }).bindTooltip("Reservoir", { permanent: false }).addTo(map);
+
+  topo.nodes.filter(n => n.install_type !== "reservoir").forEach(n => {
+    const marker = L.circleMarker([n.lat, n.lon], {
+      radius: 9, color: "#6f8ba3", fillColor: "#6f8ba3", fillOpacity: 0.9, weight: 2,
+    }).bindTooltip(n.id, { permanent: false }).addTo(map);
+    markers[n.id] = { marker, baseline: null, value: null };
+  });
+
+  renderNodeList();
+  await seedBaselinesFromHistory();
+}
+
+// Pulls recent history per device so a node/leak that was already active before this page
+// loaded still gets judged against its true resting pressure, not whatever value arrived first.
+async function seedBaselinesFromHistory() {
+  const deviceIds = Object.keys(markers);
+  await Promise.all(deviceIds.map(async id => {
+    try {
+      const res = await fetch(`${API}/devices/${id}/readings?hours=6`);
+      const rows = await res.json();
+      if (rows.length) markers[id].baseline = Math.max(...rows.map(r => r.value));
+    } catch (e) { /* device has no history yet */ }
+  }));
+  try {
+    const res = await fetch(`${API}/devices/reservoir/readings?hours=6`);
+    const rows = await res.json();
+    if (rows.length) reservoirFlowBaseline = Math.min(...rows.map(r => r.value));
+  } catch (e) { /* no history yet */ }
+  renderNodeList();
+}
+
+async function pollAlerts() {
+  try {
+    const res = await fetch(`${API}/alerts`);
+    const alerts = await res.json();
+    const list = document.getElementById("alert-list");
+    if (!alerts.length) {
+      list.innerHTML = '<div id="alerts-empty">No alerts yet.</div>';
+      return;
+    }
+    list.innerHTML = "";
+    alerts.forEach(a => {
+      const status = ["critical", "high"].includes(a.severity) ? "critical"
+                    : a.severity === "medium" ? "serious" : "warning";
+      const row = document.createElement("div");
+      row.className = "alert-row";
+      row.innerHTML = `
+        <div class="head">
+          <span class="status-dot status-${status}"></span>
+          <span class="status-label status-${status}">${a.severity.toUpperCase()}</span>
+          &nbsp;— ${a.node_id}
+        </div>
+        <div class="desc">${a.description || ""} (confidence ${a.confidence ?? "—"})</div>
+        <div class="time">${new Date(a.time).toLocaleTimeString()}${a.resolved_at ? " · resolved" : ""}</div>`;
+      list.appendChild(row);
+    });
+  } catch (e) { /* API not reachable yet — leave last known state */ }
+}
+
+function connectWebSocket() {
+  const ws = new WebSocket("ws://localhost:8000/ws");
+  const dot = document.getElementById("conn-dot");
+  const text = document.getElementById("conn-text");
+
+  ws.onopen = () => { dot.classList.add("live"); text.textContent = "live"; };
+  ws.onclose = () => {
+    dot.classList.remove("live");
+    text.textContent = "reconnecting…";
+    setTimeout(connectWebSocket, 2000);
+  };
+  ws.onmessage = (evt) => {
+    const msg = JSON.parse(evt.data);
+    if (msg.type !== "initial_data" && msg.type !== "reading_update") return;
+    msg.data.forEach(r => {
+      if (r.device_id === "reservoir") updateReservoirFlow(r.value);
+      else updateDevice(r.device_id, r.value);
+    });
+  };
+}
+
+(async function init() {
+  await loadTopology();
+  connectWebSocket();
+  pollAlerts();
+  setInterval(pollAlerts, 5000);
+})();
+</script>
+</body>
+</html>

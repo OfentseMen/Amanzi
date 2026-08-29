@@ -1,0 +1,41 @@
+# Topology ported from Website/revamp/demo/network-data.js so the synthetic pilot site
+# and the public marketing demo describe the same place. Pressures/flows here are computed
+# by the WNTR hydraulic solver, not copied from the demo's hand-picked display numbers.
+site_id: bellville-pilot
+
+reservoir:
+  id: reservoir
+  name: Tygerberg Reservoir
+  lat: -33.8916
+  lon: 18.6301
+  base_head_m: 110.0
+
+nodes:
+  J1:  { lat: -33.8929, lon: 18.6318, elevation: 48, demand_lps: 1.5, address: "Jan van Riebeeck Dr & Mike Pienaar Blvd", install: hydrant }
+  J2:  { lat: -33.8948, lon: 18.6334, elevation: 45, demand_lps: 1.8, address: "Durban Rd & Voortrekker Rd",             install: hydrant }
+  J3:  { lat: -33.8963, lon: 18.6355, elevation: 41, demand_lps: 1.6, address: "Voortrekker Rd & Moller St",             install: hydrant }
+  J4:  { lat: -33.8978, lon: 18.6371, elevation: 37, demand_lps: 1.0, address: "Durban Rd & Strand St",                  install: surface_box }
+  J5:  { lat: -33.8991, lon: 18.6388, elevation: 32, demand_lps: 1.0, address: "Moller St & Church St",                  install: surface_box }
+  J6:  { lat: -33.8975, lon: 18.6401, elevation: 29, demand_lps: 0.8, address: "Buitenkant St & Church St",              install: surface_box }
+  J7:  { lat: -33.8938, lon: 18.6390, elevation: 43, demand_lps: 1.0, address: "Krige St & Durban Rd",                   install: hydrant }
+  J8:  { lat: -33.8952, lon: 18.6410, elevation: 39, demand_lps: 0.7, address: "Adderley St & Voortrekker Rd",           install: surface_box }
+  J9:  { lat: -33.8968, lon: 18.6297, elevation: 40, demand_lps: 1.0, address: "Jan van Riebeeck Dr & Merriman Ave",     install: hydrant }
+  J10: { lat: -33.9001, lon: 18.6355, elevation: 26, demand_lps: 0.5, address: "Church St & Strand St",                  install: surface_box }
+  J11: { lat: -33.8945, lon: 18.6360, elevation: 44, demand_lps: 1.0, address: "Voortrekker Rd & Krige St",              install: hydrant }
+
+pipes:
+  - { id: P1,  from: reservoir, to: J1,  road: "Jan van Riebeeck Dr", diameter: 0.30 }
+  - { id: P2,  from: J1,        to: J2,  road: "Durban Rd",           diameter: 0.20 }
+  - { id: P3,  from: J2,        to: J3,  road: "Voortrekker Rd",      diameter: 0.20 }
+  - { id: P4,  from: J3,        to: J4,  road: "Durban Rd",           diameter: 0.15 }
+  - { id: P5,  from: J3,        to: J5,  road: "Moller St",           diameter: 0.15 }
+  - { id: P6,  from: J4,        to: J6,  road: "Buitenkant St",       diameter: 0.15 }
+  - { id: P7,  from: J5,        to: J6,  road: "Church St",           diameter: 0.15 }
+  - { id: P8,  from: J1,        to: J7,  road: "Krige St",            diameter: 0.15 }
+  - { id: P9,  from: J7,        to: J8,  road: "Adderley St",         diameter: 0.15 }
+  - { id: P10, from: J2,        to: J11, road: "Voortrekker Rd",      diameter: 0.15 }
+  - { id: P11, from: J11,       to: J8,  road: "Krige St",            diameter: 0.15 }
+  - { id: P12, from: reservoir, to: J9,  road: "Jan van Riebeeck Dr", diameter: 0.30 }
+  - { id: P13, from: J9,        to: J3,  road: "Merriman Ave",        diameter: 0.20 }
+  - { id: P14, from: J5,        to: J10, road: "Church St",           diameter: 0.15 }
+  - { id: P15, from: J6,        to: J10, road: "Strand St",           diameter: 0.15 }

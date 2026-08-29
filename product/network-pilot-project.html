@@ -1,0 +1,215 @@
+<title>Network Pilot Project</title>
+<style>
+  :root {
+    --page: #eef4fb;
+    --surface: #ffffff;
+    --surface-2: #f4f8fd;
+    --ink: #0b2b4d;
+    --ink-soft: #3b5a76;
+    --muted: #6f8ba3;
+    --line: #d7e6f5;
+    --border: rgba(11,60,110,0.14);
+    --accent: #2a78d6;
+    --accent-strong: #1c5aa8;
+    --hh-fill: #d97706;
+    --pr-fill: #7c3aed;
+    --shadow: 0 1px 2px rgba(11,43,77,0.06), 0 8px 24px -12px rgba(11,43,77,0.18);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--page);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-size: 14px;
+    line-height: 1.5;
+  }
+  .mono { font-family: ui-monospace, "SF Mono", "Cascadia Mono", "JetBrains Mono", Consolas, "Liberation Mono", monospace; }
+  h1 { font-family: ui-monospace, "SF Mono", "Cascadia Mono", "JetBrains Mono", Consolas, monospace; text-wrap: balance; margin: 0; }
+
+  .slide {
+    max-width: 1320px;
+    margin: 0 auto;
+    padding: 24px 40px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  header.top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 20px;
+    flex-wrap: wrap;
+    padding-bottom: 12px;
+    border-bottom: 2px solid var(--line);
+  }
+  h1.title { font-size: 24px; font-weight: 700; color: var(--ink); letter-spacing: -0.01em; }
+  .subtitle { color: var(--ink-soft); font-size: 13px; margin-top: 4px; max-width: 62ch; }
+  .chip-row { display: flex; gap: 8px; flex-wrap: wrap; }
+  .chip {
+    display: inline-flex; align-items: center; gap: 7px;
+    border: 1px solid var(--border); border-radius: 999px;
+    padding: 7px 13px; font-size: 12.5px; color: var(--ink-soft);
+    background: var(--surface);
+  }
+  .chip b { color: var(--ink); font-family: ui-monospace, monospace; }
+  .chip .dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+
+  .body-grid { display: grid; grid-template-columns: minmax(0, 1.85fr) minmax(220px, 1fr); gap: 18px; align-items: start; }
+  @media (max-width: 860px) { .body-grid { grid-template-columns: 1fr; } }
+
+  .panel { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; box-shadow: var(--shadow); padding: 14px 16px; }
+  figure.diagram { margin: 0; }
+  figure.diagram svg { width: 100%; height: auto; display: block; }
+  figcaption { font-size: 11.5px; color: var(--muted); margin-top: 8px; }
+
+  .pipe { stroke: var(--line); stroke-width: 4; stroke-linecap: round; }
+  .junction-dot { fill: var(--muted); opacity: .55; }
+  .boundary { fill: none; stroke: var(--muted); stroke-width: 2; stroke-dasharray: 3 7; opacity: .55; }
+  .boundary-label { fill: var(--muted); font-size: 12px; font-family: ui-monospace, monospace; }
+  .leader { stroke: var(--pr-fill); stroke-width: 1.5; opacity: .6; }
+  .hh-marker circle { fill: var(--hh-fill); stroke: var(--surface); stroke-width: 2; }
+  .pr-marker { fill: var(--pr-fill); stroke: var(--surface); stroke-width: 2; }
+  .hero polygon { fill: var(--accent); stroke: var(--surface); stroke-width: 3; }
+  .node-label { fill: var(--muted); font-size: 14px; text-anchor: middle; font-family: ui-monospace, monospace; }
+  .node-label-strong { fill: var(--ink); font-size: 15px; font-weight: 700; font-family: ui-monospace, monospace; }
+  .node-sub { fill: var(--muted); font-size: 12.5px; }
+
+  .legend-title { font-size: 15px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); font-weight: 700; margin-bottom: 18px; }
+  .legend { display: flex; flex-direction: column; gap: 18px; }
+  .legend-item { display: flex; align-items: center; gap: 14px; font-size: 15.5px; color: var(--ink-soft); }
+  .legend-swatch { width: 23px; height: 23px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
+  .legend-swatch svg { width: 23px; height: 23px; }
+  .legend-item b { color: var(--ink); }
+  .legend-item .sub { display: block; font-size: 13px; color: var(--muted); margin-top: 2px; }
+</style>
+
+<div class="slide">
+
+  <header class="top">
+    <div>
+      <h1 class="title">Network Pilot Project</h1>
+      <p class="subtitle">FlowIQ 3200 bulk inlet meter, a 10-unit FlowIQ 2200 household sample, and pressure loggers placed across the pilot network.</p>
+    </div>
+    <div class="chip-row">
+      <span class="chip"><span class="dot" style="background:var(--accent)"></span>1 &times; <b>FlowIQ 3200</b> inlet</span>
+      <span class="chip"><span class="dot" style="background:var(--hh-fill)"></span>10 &times; <b>FlowIQ 2200</b></span>
+      <span class="chip"><span class="dot" style="background:var(--pr-fill)"></span>4 &times; <b>pressure</b> loggers</span>
+    </div>
+  </header>
+
+  <div class="body-grid">
+    <div class="panel">
+      <figure class="diagram">
+        <svg viewBox="0 0 1150 1040" role="img" aria-label="Map of the Bellville DMA network showing one FlowIQ 3200 at the reservoir inlet, ten FlowIQ 2200 household sample meters at junctions J2 through J11, and four pressure loggers placed at the inlet, the highest-elevation node, the average-zone point, and the lowest-elevation dead-end.">
+          <rect x="14" y="14" width="1122" height="1012" rx="70" class="boundary" />
+          <text x="34" y="1000" class="boundary-label">DMA boundary — single monitored inlet</text>
+
+          <!-- pipes -->
+          <line x1="70" y1="40" x2="227" y2="185" class="pipe" />
+          <line x1="227" y1="185" x2="375" y2="396" class="pipe" />
+          <line x1="375" y1="396" x2="569" y2="563" class="pipe" />
+          <line x1="569" y1="563" x2="717" y2="730" class="pipe" />
+          <line x1="569" y1="563" x2="874" y2="875" class="pipe" />
+          <line x1="717" y1="730" x2="994" y2="697" class="pipe" />
+          <line x1="874" y1="875" x2="994" y2="697" class="pipe" />
+          <line x1="227" y1="185" x2="892" y2="285" class="pipe" />
+          <line x1="892" y1="285" x2="1077" y2="441" class="pipe" />
+          <line x1="375" y1="396" x2="615" y2="363" class="pipe" />
+          <line x1="615" y1="363" x2="1077" y2="441" class="pipe" />
+          <line x1="70" y1="40" x2="33" y2="619" class="pipe" />
+          <line x1="33" y1="619" x2="569" y2="563" class="pipe" />
+          <line x1="874" y1="875" x2="569" y2="986" class="pipe" />
+          <line x1="994" y1="697" x2="569" y2="986" class="pipe" />
+
+          <!-- junction reference dots -->
+          <circle cx="227" cy="185" r="5" class="junction-dot" />
+          <circle cx="375" cy="396" r="5" class="junction-dot" />
+          <circle cx="569" cy="563" r="5" class="junction-dot" />
+          <circle cx="717" cy="730" r="5" class="junction-dot" />
+          <circle cx="874" cy="875" r="5" class="junction-dot" />
+          <circle cx="994" cy="697" r="5" class="junction-dot" />
+          <circle cx="892" cy="285" r="5" class="junction-dot" />
+          <circle cx="1077" cy="441" r="5" class="junction-dot" />
+          <circle cx="33" cy="619" r="5" class="junction-dot" />
+          <circle cx="569" cy="986" r="5" class="junction-dot" />
+
+          <!-- household FlowIQ 2200 markers (J2..J11, skip J1) -->
+          <g class="hh-marker"><circle cx="375" cy="396" r="13" /></g>
+          <text x="375" y="424" class="node-label">J2</text>
+          <g class="hh-marker"><circle cx="569" cy="563" r="13" /></g>
+          <text x="569" y="591" class="node-label">J3</text>
+          <g class="hh-marker"><circle cx="717" cy="730" r="13" /></g>
+          <text x="717" y="758" class="node-label">J4</text>
+          <g class="hh-marker"><circle cx="874" cy="875" r="13" /></g>
+          <text x="874" y="903" class="node-label">J5</text>
+          <g class="hh-marker"><circle cx="994" cy="697" r="13" /></g>
+          <text x="994" y="725" class="node-label">J6</text>
+          <g class="hh-marker"><circle cx="892" cy="285" r="13" /></g>
+          <text x="892" y="258" class="node-label">J7</text>
+          <g class="hh-marker"><circle cx="1077" cy="441" r="13" /></g>
+          <text x="1046" y="470" class="node-label">J8</text>
+          <g class="hh-marker"><circle cx="33" cy="619" r="13" /></g>
+          <text x="33" y="647" class="node-label">J9</text>
+          <g class="hh-marker"><circle cx="569" cy="986" r="13" /></g>
+          <text x="599" y="1014" class="node-label">J10</text>
+          <g class="hh-marker"><circle cx="615" cy="363" r="13" /></g>
+          <text x="615" y="336" class="node-label">J11</text>
+
+          <!-- pressure loggers -->
+          <line x1="70" y1="40" x2="27" y2="93" class="leader" />
+          <rect x="16" y="82" width="23" height="23" transform="rotate(45 27 93)" class="pr-marker" />
+          <text x="27" y="124" class="node-label">PR-IN</text>
+
+          <rect x="215" y="173" width="23" height="23" transform="rotate(45 227 185)" class="pr-marker" />
+          <text x="227" y="160" class="node-label">PR-01</text>
+
+          <line x1="1077" y1="441" x2="1112" y2="409" class="leader" />
+          <rect x="1100" y="397" width="23" height="23" transform="rotate(45 1112 409)" class="pr-marker" />
+          <text x="1112" y="388" class="node-label">PR-02</text>
+
+          <line x1="569" y1="986" x2="524" y2="986" class="leader" />
+          <rect x="503" y="974" width="23" height="23" transform="rotate(45 515 986)" class="pr-marker" />
+          <text x="495" y="1014" class="node-label">PR-03</text>
+
+          <!-- hero: reservoir / FlowIQ 3200 -->
+          <g class="hero">
+            <polygon points="70,10 95,25 95,55 70,70 45,55 45,25" />
+          </g>
+          <text x="103" y="34" class="node-label-strong">IN-01</text>
+          <text x="103" y="50" class="node-sub">FlowIQ 3200 &middot; Tygerberg Reservoir outlet</text>
+        </svg>
+      </figure>
+     
+    </div>
+
+    <div class="panel">
+      <div class="legend-title">Legend</div>
+      <div class="legend">
+        <div class="legend-item">
+          <span class="legend-swatch"><svg viewBox="0 0 16 16"><polygon points="8,1 14,4.5 14,11.5 8,15 2,11.5 2,4.5" style="fill:var(--accent)"/></svg></span>
+          <span><b>FlowIQ 3200</b><span class="sub">Bulk inlet meter</span></span>
+        </div>
+        <div class="legend-item">
+          <span class="legend-swatch"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.5" style="fill:var(--hh-fill)"/></svg></span>
+          <span><b>FlowIQ 2200</b><span class="sub">Household sample meter</span></span>
+        </div>
+        <div class="legend-item">
+          <span class="legend-swatch"><svg viewBox="0 0 16 16"><rect x="2.5" y="2.5" width="11" height="11" transform="rotate(45 8 8)" style="fill:var(--pr-fill)"/></svg></span>
+          <span><b>Pressure logger</b></span>
+        </div>
+        <div class="legend-item">
+          <span class="legend-swatch"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="3.5" style="fill:var(--muted)" opacity=".55"/></svg></span>
+          <span><b>Junction</b><span class="sub">Unmonitored, topology only</span></span>
+        </div>
+        <div class="legend-item">
+          <span class="legend-swatch"><svg viewBox="0 0 16 16"><line x1="1" y1="8" x2="15" y2="8" style="stroke:var(--line)" stroke-width="4"/></svg></span>
+          <span><b>Water main</b></span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
